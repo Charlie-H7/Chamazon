@@ -3,7 +3,7 @@ import type { RequestHandler } from "express"
 import type { Response, Request } from "express"
 import { createAuthenticatedSupabaseClient } from "../lib/supabase.js"
 
-// The point of this Middleware is to send the client and abstract error handling from routes that the client is recieved to
+// The purpose of this Middleware is to send the client and abstract error handling from routes that the client is recieved to
 export const requireAuth: RequestHandler = async (
   req: Request,
   res: Response,

@@ -67,9 +67,9 @@ WHERE p.is_active = true;
     -- Security invoker uses client authorization
 CREATE OR REPLACE FUNCTION public.fetch_product_reviews(
     product_id uuid,
-    review_sort text DEFAULT 'rating_desc',
-    review_limit integer DEFAULT 10,
-    review_offset integer DEFAULT 0
+    sort text DEFAULT 'rating_desc',
+    "limit" integer DEFAULT 10,
+    "offset" integer DEFAULT 0
 )
 RETURNS TABLE (
     name text,
@@ -85,22 +85,22 @@ AS $$
     SELECT
         u.name,
         r.review, 
-        r.rating,
+        r.rating::integer,
         r.created_at
     FROM public.reviews r
-    JOIN public.users u ON r.user_id = u.user_id 
+    LEFT JOIN public.users u ON r.user_id = u.id
     WHERE r.product_id = fetch_product_reviews.product_id
     ORDER BY
-    -- If review_sort = 'rating_desc': highest-rated reviews first, with newer reviews winning ties.
-    -- If review_sort is anything else: newest reviews first, regardless of rating.
-        CASE WHEN review_sort = 'rating_desc'
+    -- If sort = 'rating_desc': highest-rated reviews first, with newer reviews winning ties.
+    -- If sort is anything else: newest reviews first, regardless of rating.
+        CASE WHEN sort = 'rating_desc'
             THEN r.rating 
             END DESC NULLS LAST,
         r.created_at DESC,
         r.user_id DESC -- Used for tiebreakers (since user and product is composite key)
-    LIMIT LEAST(GREATEST(COALESCE(review_limit, 10), 1), 100)
-    OFFSET GREATEST(COALESCE(review_offset, 0), 0);
-$$
+    LIMIT LEAST(GREATEST(COALESCE("limit", 10), 1), 100)
+    OFFSET GREATEST(COALESCE("offset", 0), 0);
+$$;
 
 COMMIT;
 

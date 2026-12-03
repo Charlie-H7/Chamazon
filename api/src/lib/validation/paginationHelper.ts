@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+// Schema factory (used for pagination parameters in routes)
 export const paginationSchema = (
   limit: number,
   offset: number = 0

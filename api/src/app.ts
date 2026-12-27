@@ -15,3 +15,5 @@ app.use(express.json());
 app.use("/products", productRouter);
 app.use("/cart", cartRouter);
 // More tk (maybe but ill cross that bridge when i get there :v )
+// export the app express object to have next js run the express app
+export default app;

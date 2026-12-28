@@ -2,13 +2,6 @@
 import { z } from "zod";
 import { paginationSchema } from "./paginationHelper.ts";
 
-// export const product_list_schema = z.object({
-//   p_query: z.string().optional(),
-//   p_category_id: z.string().optional(),
-//   p_limit: z.coerce.number().int().positive().max(100).default(24),
-//   p_offset: z.coerce.number().int().positive().default(0)
-// });
-
 // Composite and generic schemas
 const pagination_product_list = paginationSchema(24,0);
 
@@ -25,16 +18,15 @@ export const product_schema = z.object({
 });
 
 // Fetching schema
-
 export const get_product_list_schema = z.object({
   query: product_list_query_schema
 });
 
 
-
-
 // Cart Validation
+  // Due to having a requestHandler managing multiple types of requests leaving default allows malformed constructed reqs that are valid -> 
+  // put id: x, quantity: null, even though put quant. shoudnt be null (required query now but whatever tbh)
 export const cart_schema = z.object({
   product_id: z.uuid(),
-  quantity: z.number().int().min(0).default(0)
+  quantity: z.number().int().min(0) // Get rid of a default value
 })
